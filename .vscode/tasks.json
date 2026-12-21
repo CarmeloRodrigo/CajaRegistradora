@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Caja: compilar",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\pio.exe",
+      "args": ["run"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PLATFORMIO_CORE_DIR": "${workspaceFolder}\\.pio-core", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8" }
+      },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Caja: cargar por USB",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\pio.exe",
+      "args": ["run", "-t", "upload"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PLATFORMIO_CORE_DIR": "${workspaceFolder}\\.pio-core", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8" }
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Caja: monitor serie",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\pio.exe",
+      "args": ["device", "monitor"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PLATFORMIO_CORE_DIR": "${workspaceFolder}\\.pio-core", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8" }
+      },
+      "problemMatcher": []
+    }
+  ]
+}
+
