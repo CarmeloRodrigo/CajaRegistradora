@@ -5,7 +5,7 @@ Firmware de una caja de juguete con Waveshare ESP32-C6-Touch-LCD-1.9, 15 interru
 ## Prueba de juego
 
 - F (frutas), P (panadería), L (lácteos), C (cereales): cada pulsación añade un producto y pasa al siguiente de la categoría.
-- 0–9: introduce un precio entero en euros. Por ejemplo, 2 y luego F añade una fruta por 2 €. Si no introduces precio, se usa el precio ilustrativo.
+- 0–9: introduce un precio entero en euros, de hasta cinco cifras. Por ejemplo, 2 y luego F añade una fruta por 2 €. Si no introduces precio, se usa el precio ilustrativo. Los importes se muestran sin decimales.
 - T (TOTAL): suma cualquier precio pendiente, cobra y muestra la celebración. La siguiente tecla comienza una compra.
 - Tocar el precio mientras se introduce lo borra. VOL abre el ajuste de volumen; tocar VOL de nuevo vuelve a la compra.
 - DEMO inicia una compra de demostración que muestra los catorce productos, la introducción de un precio y el cobro. Pulsa PARAR para volver a la compra anterior.

@@ -28,10 +28,12 @@ RegisterAudio audio;
 constexpr uint16_t Cream = 0xff79, Forest = 0x2ba6, White = 0xffff;
 constexpr uint16_t Red = 0xf986, Orange = 0xfd42, Blue = 0x34fb, Green = 0x65a8;
 constexpr uint16_t Colors[] = {Red, Orange, Blue, Green};
-constexpr uint16_t MaxEntry = 99;
+constexpr uint32_t MaxEntry = 99999;
+constexpr uint32_t MaxTotalCents = 99999900;
 struct Sale {
     uint32_t total = 0;
-    uint16_t entry = 0, lastPrice = 0, items = 0;
+    uint32_t entry = 0, lastPrice = 0;
+    uint16_t items = 0;
     uint8_t nextProduct[4] = {};
     const Product *product = nullptr;
     bool entering = false, paid = false;
@@ -198,7 +200,7 @@ void resetSale() {
 }
 
 void add(uint32_t cents) {
-    if (sale.total + cents <= 999999 && sale.items < 999) {
+    if (sale.total + cents <= MaxTotalCents && sale.items < 999) {
         sale.total += cents;
         ++sale.items;
     }
@@ -215,7 +217,7 @@ void handleKey(char key) {
         }
     }
     if (key >= '0' && key <= '9') {
-        uint16_t next = sale.entry * 10 + key - '0';
+        uint32_t next = sale.entry * 10 + key - '0';
         if (next <= MaxEntry) {
             sale.entry = next;
             sale.entering = true;
@@ -269,9 +271,6 @@ void prepareRound(bool speak) {
         constexpr size_t count = sizeof(Products) / sizeof(Products[0]);
         size_t index = random(count);
         if (&Products[index] == game.target) index = (index + 1) % count;
-        if (game.kind == GameKind::Pay && Products[index].cents % 100 != 0) {
-            index = (index + 1) % count;
-        }
         game.target = &Products[index];
         game.number = game.target->cents / 100;
     } else {
@@ -438,8 +437,7 @@ void button(int x, int y, int width, int height, const char *value, uint8_t size
 }
 
 void money(char *buffer, size_t size, uint32_t cents) {
-    snprintf(buffer, size, "%lu,%02lu", static_cast<unsigned long>(cents / 100),
-             static_cast<unsigned long>(cents % 100));
+    snprintf(buffer, size, "%lu", static_cast<unsigned long>(cents / 100));
 }
 
 void mascot(int x, int y, int offset) {

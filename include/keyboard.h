@@ -40,10 +40,14 @@ public:
         uint16_t newKeys = pressed & ~stableState;
         stableState = pressed;
         const char keys[] = "789F456P123L0T C";
+        char detected = 0;
         for (uint8_t i = 0; i < 16; ++i) {
-            if ((newKeys & (1u << i)) && keys[i] != ' ') return keys[i];
+            if (!(newKeys & (1u << i))) continue;
+            Serial.printf("TeclaFisica F%u C%u = %c\n", i / 4 + 1, i % 4 + 1,
+                          keys[i] == ' ' ? '-' : keys[i]);
+            if (!detected && keys[i] != ' ') detected = keys[i];
         }
-        return 0;
+        return detected;
     }
 
 private:

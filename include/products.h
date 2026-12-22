@@ -9,7 +9,7 @@ struct Product {
 };
 
 constexpr Product Products[] = {
-    {"Manzana", 100, 0, 21}, {"Platano", 150, 0, 22}, {"Fresa", 200, 0, 23},
+    {"Manzana", 100, 0, 21}, {"Platano", 200, 0, 22}, {"Fresa", 200, 0, 23},
     {"Zumo", 200, 0, 33},
     {"Pan", 100, 1, 24}, {"Croissant", 200, 1, 25}, {"Galletas", 300, 1, 26},
     {"Leche", 200, 2, 27}, {"Queso", 300, 2, 28}, {"Yogur", 100, 2, 29},
