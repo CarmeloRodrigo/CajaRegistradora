@@ -39,7 +39,9 @@ public:
         if (now - changedAt < 25 || pressed == stableState) return 0;
         uint16_t newKeys = pressed & ~stableState;
         stableState = pressed;
-        const char keys[] = "789F456P123L0T C";
+        // Physical wiring: EXIO0 scans the 1-3 keys, EXIO2 scans the 7-9 keys.
+        // Category buttons share column 4, and TOTAL is wired to column 3.
+        const char keys[] = "123C456F789P0 TL";
         char detected = 0;
         for (uint8_t i = 0; i < 16; ++i) {
             if (!(newKeys & (1u << i))) continue;

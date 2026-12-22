@@ -96,19 +96,21 @@ Desconecta la alimentación mientras realizas las conexiones. Los interruptores 
 
 | Fila | EXIO | Pin |
 |---|---|---|
-| F1: 7 8 9 fruta | EXIO0 | J4-10 |
-| F2: 4 5 6 pan | EXIO1 | J4-12 |
-| F3: 1 2 3 lácteos | EXIO2 | J4-14 |
-| F4: 0 TOTAL vacío cereales | EXIO3 | J4-15 |
+| F1: 1 2 3 cereales | EXIO0 | J4-10 |
+| F2: 4 5 6 fruta | EXIO1 | J4-12 |
+| F3: 7 8 9 panadería | EXIO2 | J4-14 |
+| F4: 0 vacío TOTAL leche | EXIO3 | J4-15 |
 
 | Columna | EXIO | Pin |
 |---|---|---|
-| C1: 7 4 1 0 | EXIO4 | J4-16 |
-| C2: 8 5 2 TOTAL | EXIO5 | J4-17 |
-| C3: 9 6 3 vacío | EXIO6 | J4-19 |
+| C1: 1 4 7 0 | EXIO4 | J4-16 |
+| C2: 2 5 8 vacío | EXIO5 | J4-17 |
+| C3: 3 6 9 TOTAL | EXIO6 | J4-19 |
 | C4: cuatro categorías | EXIO7 | J4-20 |
 
 Cada columna lleva una resistencia de 10 kΩ a **3V3 (J4-5)**. Cablea cada interruptor en serie con un diodo 1N4148: ánodo hacia la columna, cátodo (banda) hacia la fila. El escaneo activa una sola fila a nivel bajo y deja las restantes como entradas.
+
+La tabla refleja el cableado de las teclas numéricas, TOTAL y las categorías identificado por USB. La tecla de leche corresponde a F4 C4 según el orden real del teclado, pero todavía debe verificarse su contacto físico. Las pulsaciones registradas se muestran como `TeclaFisica F1 C1 = 1` en el monitor serie.
 
 ### MAX98357A
 

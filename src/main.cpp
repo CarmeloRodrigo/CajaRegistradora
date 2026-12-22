@@ -460,15 +460,16 @@ void drawProduct(const Product &p, int x, int y) {
 }
 
 
-constexpr char TouchKeys[] = "789F456P123L0T C";
+constexpr char TouchKeys[] = "789C456F123P0T L";
 
 void drawTouchKeys() {
-    const char *names[] = {"7", "8", "9", tr(Text::Fruit), "4", "5", "6", tr(Text::Bread),
-                           "1", "2", "3", tr(Text::Dairy), "0", tr(Text::Total), "", tr(Text::Cereal)};
+    const char *names[] = {"7", "8", "9", tr(Text::Cereal), "4", "5", "6", tr(Text::Fruit),
+                           "1", "2", "3", tr(Text::Bread), "0", tr(Text::Total), "", tr(Text::Dairy)};
+    constexpr uint8_t categoryOrder[] = {3, 0, 1, 2};
     for (uint8_t i = 0; i < 16; ++i) {
         if (TouchKeys[i] == ' ') continue;
         uint16_t color = Forest;
-        if (i % 4 == 3) color = Colors[i / 4];
+        if (i % 4 == 3) color = Colors[categoryOrder[i / 4]];
         if (TouchKeys[i] == 'T') color = Orange;
         uint8_t size = strlen(names[i]) == 1 ? 3 : 2;
         button(4 + (i % 4) * 79, 37 + (i / 4) * 32, 76, 29,
