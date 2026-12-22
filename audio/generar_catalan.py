@@ -1,5 +1,7 @@
 """Generate Catalan clips locally using the Piper ca_ES-upc_ona-medium model."""
 from pathlib import Path
+import argparse
+import json
 import subprocess
 import tempfile
 import wave
@@ -26,13 +28,19 @@ OUTPUT = ROOT / "audio" / "MP3"
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only-checkout", action="store_true")
+    args = parser.parse_args()
+    checkout = {int(number): phrase for number, phrase in
+                json.loads((ROOT / "audio/cobro.json").read_text(encoding="utf-8"))["ca"].items()}
+    tracks = checkout if args.only_checkout else {**TRACKS, **checkout}
     voice = PiperVoice.load(MODEL)
     config = SynthesisConfig(length_scale=1.1)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     OUTPUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         wav = Path(directory) / "speech.wav"
-        for track, phrase in TRACKS.items():
+        for track, phrase in tracks.items():
             with wave.open(str(wav), "wb") as file:
                 voice.synthesize_wav(phrase, file, syn_config=config)
             args = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]

@@ -15,11 +15,19 @@ def main():
     entries = []
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     for path in tracks:
-        encoded = subprocess.check_output([
+        number = int(path.stem)
+        args = [
             ffmpeg, '-hide_banner', '-loglevel', 'error', '-i', str(path),
-            '-ac', '1', '-ar', str(SAMPLE_RATE), '-f', 'mulaw', '-acodec', 'pcm_mulaw', '-'
-        ])
-        entries.append(f'    {{{int(path.stem)}, {len(data)}, {len(encoded)}}},')
+            '-ac', '1', '-ar', str(SAMPLE_RATE),
+        ]
+        if 50 <= number % 1000 <= 108:
+            # Keep short natural pauses between words in a continuous spoken amount.
+            args += ['-af', 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.025,'
+                     'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse']
+        encoded = subprocess.check_output(args + ['-f', 'mulaw', '-acodec', 'pcm_mulaw', '-'])
+        if not encoded:
+            raise RuntimeError(f'Empty audio track: {path.name}')
+        entries.append(f'    {{{number}, {len(data)}, {len(encoded)}}},')
         data.extend(encoded)
     (ROOT / 'audio/tracks.bin').write_bytes(data)
     (ROOT / 'include/audio_tracks.h').write_text(

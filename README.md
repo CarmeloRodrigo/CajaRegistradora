@@ -6,7 +6,7 @@ Firmware de una caja de juguete con Waveshare ESP32-C6-Touch-LCD-1.9, 15 interru
 
 - F (frutas), P (panadería), L (lácteos), C (cereales): cada pulsación añade un producto y pasa al siguiente de la categoría.
 - 0–9: introduce un precio entero en euros, de hasta cinco cifras. Por ejemplo, 2 y luego F añade una fruta por 2 €. Si no introduces precio, se usa el precio ilustrativo. Los importes se muestran sin decimales.
-- T (TOTAL): suma cualquier precio pendiente, cobra y muestra la celebración. La siguiente tecla comienza una compra.
+- T (TOTAL): suma cualquier precio pendiente, anuncia el importe exacto en euros y después dice «Compra terminada» en el idioma seleccionado. Muestra la celebración y la siguiente tecla comienza una compra.
 - Tocar el precio mientras se introduce lo borra. VOL abre el ajuste de volumen; tocar VOL de nuevo vuelve a la compra.
 - DEMO inicia una compra de demostración que muestra los catorce productos, la introducción de un precio y el cobro. Pulsa PARAR para volver a la compra anterior.
 - TECLAS abre el teclado táctil con los mismos quince pulsadores. Tras elegir una tecla, se muestra el resultado de la compra.
@@ -44,7 +44,7 @@ Toca la esquina inferior izquierda y después la inferior derecha en menos de 4 
 
 Los valores se guardan automáticamente en la memoria NVS y se recuperan al reiniciar. Desde el teclado, 7/9, 4/6 y 1/3 ajustan los tres primeros valores, 0 cambia el idioma y TOTAL sale de Ajustes.
 
-El diccionario de la interfaz y los nombres de productos está en `include/language.h`; el audio utiliza el mismo número de pista en español, más 1000 para catalán y más 2000 para inglés. Hay 32 pistas por idioma (96 en total) en `audio/MP3`. Las voces ES y EN se generan con `audio/generar.ps1`; la voz catalana utiliza [Piper ca_ES-upc_ona-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/ca/ca_ES/upc_ona/medium) con `audio/generar_catalan.py`. Después de regenerar los MP3, ejecuta `.\.venv\Scripts\python.exe tools/prepare_audio.py` para actualizar `audio/tracks.bin` y `include/audio_tracks.h`, y compila y carga el firmware. Los 96 audios se convierten a G.711 μ-law de 16 kHz y se incluyen en el firmware; no requieren una tarjeta microSD.
+El diccionario de la interfaz y los nombres de productos está en `include/language.h`; el audio utiliza el mismo número de pista en español, más 1000 para catalán y más 2000 para inglés. Hay 240 pistas en `audio/MP3`, incluidas 144 locuciones nuevas de cobro. El vocabulario de importes está en `audio/cobro.json`. Las voces ES y EN se generan con `audio/generar.ps1`; la voz catalana utiliza [Piper ca_ES-upc_ona-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/ca/ca_ES/upc_ona/medium) con `audio/generar_catalan.py`. Después de regenerar los MP3, ejecuta `.\.venv\Scripts\python.exe tools/prepare_audio.py` para actualizar `audio/tracks.bin` y `include/audio_tracks.h`, y compila y carga el firmware. Los audios se convierten a G.711 μ-law de 16 kHz y se incluyen en el firmware; no requieren una tarjeta microSD. La aplicación usa la tabla de particiones `max_app_8MB.csv`, con espacio para todas las locuciones.
 
 ## Verificación en la placa
 
@@ -54,7 +54,7 @@ La versión con DEMO también fue compilada y cargada: mostró los doce producto
 
 Los estados de pantalla apagada y suspensión del LCD se han probado por USB conservando una compra de 2,50 € al despertar. La suspensión ligera del procesador se activa cuando se alimenta sin conexión de datos USB.
 
-Se han comprobado por USB los tres juegos, las respuestas correctas e incorrectas, los cinco aciertos y los cambios de idioma, volumen y tiempos. Los valores modificados se recuperaron correctamente tras reiniciar la placa. Los 96 MP3 se han validado mediante decodificación.
+Se han comprobado por USB los tres juegos, las respuestas correctas e incorrectas, los cinco aciertos y los cambios de idioma, volumen y tiempos. Los valores modificados se recuperaron correctamente tras reiniciar la placa. Las pistas de sonido se han validado mediante decodificación.
 
 ## Productos e ilustraciones
 

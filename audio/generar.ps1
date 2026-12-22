@@ -1,4 +1,4 @@
-﻿param([string[]]$Only = @(), [ValidateSet("es","en")][string]$Language = "es")
+﻿param([string[]]$Only = @(), [ValidateSet("es","en")][string]$Language = "es", [switch]$OnlyCheckout)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\python.exe'
@@ -37,6 +37,11 @@ if ($Language -eq "en") {
       '0042' = 'Pay with coins. How much does it cost?'
       '0043' = 'Well done!'; '0044' = 'Try again.'; '0045' = 'You did it!'
     }
+}
+$checkout = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'cobro.json') -Raw -Encoding UTF8 | ConvertFrom-Json).$Language
+if ($OnlyCheckout) { $tracks = [ordered]@{} }
+foreach ($clip in $checkout.PSObject.Properties) {
+    $tracks[("{0:D4}" -f [int]$clip.Name)] = [string]$clip.Value
 }
 foreach ($track in $tracks.GetEnumerator()) {
     if ($Only.Count -gt 0 -and $track.Key -notin $Only) { continue }

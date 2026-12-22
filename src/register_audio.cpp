@@ -43,18 +43,36 @@ bool RegisterAudio::begin() {
 }
 
 void RegisterAudio::play(uint16_t number) {
-    if (!channel) return;
+    playSequence(&number, 1);
+}
+
+bool RegisterAudio::playSequence(const uint16_t *numbers, size_t count) {
+    if (!channel || !count || count > MaxSequence) return false;
+    stop();
+    for (size_t i = 0; i < count; ++i) sequence[i] = numbers[i];
+    sequenceCount = count;
+    if (!loadNextTrack() || i2s_channel_enable(channel) != ESP_OK) {
+        stop();
+        return false;
+    }
+    active = true;
+    poll();
+    return active;
+}
+
+bool RegisterAudio::loadNextTrack() {
+    if (sequenceIndex >= sequenceCount) return false;
+    uint16_t number = sequence[sequenceIndex++];
     for (const auto &track : AudioTracks) {
         if (track.number != number) continue;
-        if (track.offset + track.length > static_cast<size_t>(tracksEnd - tracksStart)) return;
-        stop();
-        if (i2s_channel_enable(channel) != ESP_OK) return;
-        active = true;
+        if (track.offset + track.length > static_cast<size_t>(tracksEnd - tracksStart)) return false;
         next = tracksStart + track.offset;
         remaining = track.length;
-        poll();
-        return;
+        Serial.printf("Audio pista=%u\n", number);
+        return true;
     }
+    Serial.printf("Audio: pista %u no encontrada\n", number);
+    return false;
 }
 
 void RegisterAudio::stop() {
@@ -62,6 +80,7 @@ void RegisterAudio::stop() {
     active = false;
     remaining = 0;
     drainUntil = 0;
+    sequenceCount = sequenceIndex = 0;
 }
 
 void RegisterAudio::volume(uint8_t value) {
@@ -71,8 +90,15 @@ void RegisterAudio::volume(uint8_t value) {
 void RegisterAudio::poll() {
     if (!active) return;
     if (!remaining) {
-        if (static_cast<int32_t>(millis() - drainUntil) >= 0) stop();
-        return;
+        if (sequenceIndex < sequenceCount) {
+            if (!loadNextTrack()) {
+                stop();
+                return;
+            }
+        } else {
+            if (static_cast<int32_t>(millis() - drainUntil) >= 0) stop();
+            return;
+        }
     }
 
     int16_t pcm[SamplesPerBuffer * 2];
@@ -92,5 +118,5 @@ void RegisterAudio::poll() {
     size_t consumed = written / (2 * sizeof(int16_t));
     remaining -= consumed;
     next += consumed;
-    if (!remaining) drainUntil = millis() + DrainTimeMs;
+    if (!remaining && sequenceIndex == sequenceCount) drainUntil = millis() + DrainTimeMs;
 }

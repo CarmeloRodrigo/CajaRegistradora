@@ -66,6 +66,7 @@ Preferences preferences;
 bool preferencesReady = false;
 bool audioReady = false, touchHeld = false, dirty = true;
 bool audioStarted = false, welcomePending = true;
+bool checkoutSpeaking = false;
 bool keyboardReady = false, demoActive = false;
 uint32_t nextFrame = 0, welcomeAt = 0, demoNext = 0;
 uint32_t lastActivity = 0;
@@ -75,7 +76,56 @@ uint8_t setupFirstCorner = 0, setupTouchCorner = 0;
 uint32_t setupCornerAt = 0;
 
 void play(uint16_t track) {
+    if (checkoutSpeaking && audio.isPlaying()) return;
+    checkoutSpeaking = false;
     if (audioStarted) audio.play(track + 1000 * static_cast<uint8_t>(language));
+}
+
+void announceCheckout() {
+    if (!audioStarted) return;
+    uint16_t tracks[RegisterAudio::MaxSequence];
+    size_t count = 0;
+    const uint16_t offset = 1000 * static_cast<uint8_t>(language);
+    auto append = [&](uint16_t track) { tracks[count++] = track + offset; };
+
+    // Audio clips 60-89 are 0-29, 90-96 are the remaining tens,
+    // and 100-108 are the Spanish/Catalan hundreds.
+    auto appendGroup = [&](uint32_t number) {
+        uint32_t hundreds = number / 100;
+        uint32_t rest = number % 100;
+        if (hundreds) {
+            if (language == Language::English) {
+                append(60 + hundreds);
+                append(54); // hundred
+            } else if (language == Language::Spanish && hundreds == 1 && rest) {
+                append(55); // ciento
+            } else {
+                append(99 + hundreds);
+            }
+        }
+        if (!rest && hundreds) return;
+        if (rest < 30) {
+            append(60 + rest);
+        } else {
+            append(90 + rest / 10 - 3);
+            if (rest % 10) {
+                if (language == Language::Spanish) append(56); // y
+                append(60 + rest % 10);
+            }
+        }
+    };
+
+    uint32_t euros = sale.total / 100;
+    append(50); // The amount to pay is...
+    uint32_t thousands = euros / 1000;
+    if (thousands) {
+        if (thousands != 1 || language == Language::English) appendGroup(thousands);
+        append(53);
+    }
+    if (euros % 1000 || !euros) appendGroup(euros % 1000);
+    append(euros == 1 ? 51 : 52);
+    append(2); // Shopping complete.
+    checkoutSpeaking = audio.playSequence(tracks, count);
 }
 
 const char *tr(Text id) {
@@ -230,7 +280,7 @@ void handleKey(char key) {
         sale.entry = 0;
         sale.paid = true;
         sale.product = nullptr;
-        play(2);
+        announceCheckout();
     } else {
         const char categories[] = "FPLC";
         const char *found = strchr(categories, key);
@@ -410,6 +460,7 @@ void handleRealKey(char key) {
 void runDemo(uint32_t now) {
     if (!demoActive || view != View::Sale ||
         static_cast<int32_t>(now - demoNext) < 0) return;
+    if (sale.paid && checkoutSpeaking && audio.isPlaying()) return;
     // All fourteen products, a manual price, checkout and return to the welcome screen.
     constexpr char sequence[] = "FPLCFPLCFPLCFC4FTT";
     char key = sequence[demoStep];
